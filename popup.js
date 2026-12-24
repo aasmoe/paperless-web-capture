@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   serverUrlInput.addEventListener('input', () => updateConnectBtnState());
   apiTokenInput.addEventListener('input', () => updateConnectBtnState());
 
-  let currentSettings = await chrome.storage.sync.get(['serverUrl', 'apiToken', 'instantMode']);
+  let currentSettings = await loadSettings();
 
   const hasSettings = () => Boolean(currentSettings.serverUrl && currentSettings.apiToken);
 
@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     saveSettingsBtn.disabled = true;
     showStatus('Testing connection...', 'info');
 
-    chrome.runtime.sendMessage({ action: 'testConnection', serverUrl, apiToken }, (response) => {
+    chrome.runtime.sendMessage({ action: 'testConnection', serverUrl, apiToken }, async (response) => {
       updateConnectBtnState();
 
       if (chrome.runtime.lastError) {
@@ -152,7 +152,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       if (response && response.success) {
         const { serverType } = response;
-        chrome.storage.sync.set({ serverUrl, apiToken, serverType });
+        await saveConnection({ serverUrl, apiToken, serverType });
         currentSettings = { ...currentSettings, serverUrl, apiToken, serverType };
         setMode('capture');
         showStatus('Succesfully connected', 'success');

@@ -1,3 +1,4 @@
+importScripts('settings.js');
 
 const SERVER_TYPE_NGX = 'paperless-ngx';
 const SERVER_TYPE_AI = 'paperless-ai';
@@ -23,7 +24,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 });
 
 async function capturePage(tabId) {
-  const settings = await chrome.storage.sync.get(['serverUrl', 'apiToken', 'serverType']);
+  const settings = await loadSettings();
   
   if (!settings.serverUrl || !settings.apiToken) {
     throw new Error('Please configure Paperless server settings first');
@@ -167,7 +168,7 @@ async function uploadToPaperlessAi(pdfData, title, settings) {
 async function testConnection(overrideSettings) {
   let settings = overrideSettings;
   if (!settings) {
-    settings = await chrome.storage.sync.get(['serverUrl', 'apiToken']);
+    settings = await loadSettings();
   }
   
   if (!settings.serverUrl || !settings.apiToken) {
