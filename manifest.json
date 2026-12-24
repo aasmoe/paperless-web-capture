@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Paperless Web Capture",
-  "version": "1.2.0",
-  "description": "Capture web pages and PDFs to send to your Paperless-ngx server",
+  "version": "1.3.0",
+  "description": "Capture web pages and PDFs to send to your Paperless-ngx or Paperless-AI server",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
