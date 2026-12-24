@@ -1,8 +1,12 @@
 
+const SERVER_TYPE_NGX = 'paperless-ngx';
+const SERVER_TYPE_AI = 'paperless-ai';
+const MIN_PAPERLESS_AI_MAJOR = 4;
+
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === 'capturePage') {
     capturePage(request.tabId)
-      .then(result => sendResponse({ success: true, message: result }))
+      .then(result => sendResponse({ success: true, ...result }))
       .catch(error => sendResponse({ success: false, message: error.message }));
     return true;
   }
@@ -11,15 +15,15 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     const settings = request.serverUrl && request.apiToken 
       ? { serverUrl: request.serverUrl, apiToken: request.apiToken }
       : undefined;
-    testPaperlessConnection(settings)
-      .then(result => sendResponse({ success: true, message: result }))
+    testConnection(settings)
+      .then(serverType => sendResponse({ success: true, serverType }))
       .catch(error => sendResponse({ success: false, message: error.message }));
     return true;
   }
 });
 
 async function capturePage(tabId) {
-  const settings = await chrome.storage.sync.get(['serverUrl', 'apiToken']);
+  const settings = await chrome.storage.sync.get(['serverUrl', 'apiToken', 'serverType']);
   
   if (!settings.serverUrl || !settings.apiToken) {
     throw new Error('Please configure Paperless server settings first');
@@ -34,8 +38,14 @@ async function capturePage(tabId) {
     ? await fetchPdfBytesFromTab(tabId, tab.url)
     : await printHtmlToPdf(tabId);
   
+  // Installations from before Paperless-AI support have no stored type: they are Paperless-ngx
+  if (settings.serverType === SERVER_TYPE_AI) {
+    const { status } = await uploadToPaperlessAi(pdfBytes, pageTitle, settings);
+    return { duplicate: status === 'duplicate' };
+  }
+
   await uploadToPaperless(pdfBytes, pageTitle, settings);
-  return `Successfully sent "${pageTitle}" to Paperless`;
+  return { duplicate: false };
 }
 
 async function checkIfPdf(tabId) {
@@ -124,7 +134,37 @@ async function uploadToPaperless(pdfData, title, settings) {
   return await response.json();
 }
 
-async function testPaperlessConnection(overrideSettings) {
+async function uploadToPaperlessAi(pdfData, title, settings) {
+  const formData = new FormData();
+  const blob = new Blob([pdfData], { type: 'application/pdf' });
+  formData.append('title', title);
+  formData.append('file', blob, sanitizeFilename(title) + '.pdf');
+
+  const serverUrl = settings.serverUrl.replace(/\/$/, '');
+  const response = await fetch(`${serverUrl}/api/documents/upload`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Token ${settings.apiToken}`
+    },
+    credentials: 'omit',
+    body: formData
+  });
+
+  const body = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(`Upload failed: ${response.status} - ${body?.error || response.statusText}`);
+  }
+
+  // Refused files are also answered with HTTP 200, the outcome is in the status of the file
+  const result = body?.results?.[0];
+  if (result?.status !== 'stored' && result?.status !== 'duplicate') {
+    throw new Error(`Upload failed: ${result?.reason || result?.status || 'unexpected server response'}`);
+  }
+  return result;
+}
+
+// Returns the detected server type, throws if the server cannot be used
+async function testConnection(overrideSettings) {
   let settings = overrideSettings;
   if (!settings) {
     settings = await chrome.storage.sync.get(['serverUrl', 'apiToken']);
@@ -135,6 +175,13 @@ async function testPaperlessConnection(overrideSettings) {
   }
   
   const serverUrl = settings.serverUrl.replace(/\/$/, '');
+
+  const session = await fetchPaperlessAiSession(serverUrl, settings.apiToken);
+  if (session) {
+    assertUsablePaperlessAi(session);
+    return SERVER_TYPE_AI;
+  }
+
   const testUrl = `${serverUrl}/api/`;
   
   const response = await fetch(testUrl, {
@@ -148,7 +195,35 @@ async function testPaperlessConnection(overrideSettings) {
     throw new Error(`Connection failed: ${response.status}`);
   }
   
-  return 'Connection successful!';
+  return SERVER_TYPE_NGX;
+}
+
+// Session info of a Paperless-AI server, or null if the server is something else
+async function fetchPaperlessAiSession(serverUrl, apiToken) {
+  const response = await fetch(`${serverUrl}/api/session`, {
+    headers: {
+      'Authorization': `Token ${apiToken}`
+    },
+    // A browser login on the server must not hide an invalid API key
+    credentials: 'omit'
+  });
+  const body = response.ok ? await response.json().catch(() => null) : null;
+  return typeof body?.authenticated === 'boolean' ? body : null;
+}
+
+function assertUsablePaperlessAi(session) {
+  if (!(parseInt(session.version, 10) >= MIN_PAPERLESS_AI_MAJOR)) {
+    throw new Error(`Paperless-AI ${MIN_PAPERLESS_AI_MAJOR}.x or newer is required`);
+  }
+  if (!session.authenticated) {
+    throw new Error('Invalid Paperless-AI API key');
+  }
+  if (!session.archive) {
+    throw new Error('Paperless-AI is not set up yet');
+  }
+  if (session.archive.mode !== 'builtin') {
+    throw new Error('This Paperless-AI uses Paperless-ngx as its archive. Please enter the URL and API token of your Paperless-ngx server instead.');
+  }
 }
 
 function sanitizeFilename(filename) {

@@ -90,7 +90,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         { action: 'capturePage', tabId: tab.id },
         (response) => {
           if (response && response.success) {
-            captureBtnText.textContent = 'Successfully sent!';
+            captureBtnText.textContent = response.duplicate ? 'Already in archive' : 'Successfully sent!';
             captureBtnResetTimeout = setTimeout(resetCaptureBtn, 2000);
           } else {
             const message = response?.message || 'Unknown error';
@@ -151,12 +151,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
 
       if (response && response.success) {
-        chrome.storage.sync.set({ serverUrl, apiToken });
-        currentSettings = { ...currentSettings, serverUrl, apiToken };
+        const { serverType } = response;
+        chrome.storage.sync.set({ serverUrl, apiToken, serverType });
+        currentSettings = { ...currentSettings, serverUrl, apiToken, serverType };
         setMode('capture');
         showStatus('Succesfully connected', 'success');
       } else {
-        showStatus('Connection failed', 'error');
+        showStatus(response?.message || 'Connection failed', 'error');
       }
     });
   });
