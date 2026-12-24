@@ -14,7 +14,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const serverUrlDisplay = document.getElementById('serverUrlDisplay');
   const instantModeCheckbox = document.getElementById('instantModeCheckbox');
   const captureBtnText = document.getElementById('captureBtnText');
-  const DEFAULT_CAPTURE_TEXT = captureBtnText.textContent;
   let captureBtnResetTimeout;
 
   const handleEnterToSave = (event) => {
@@ -32,6 +31,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   let currentSettings = await loadSettings();
 
   const hasSettings = () => Boolean(currentSettings.serverUrl && currentSettings.apiToken);
+
+  // Connections from before Paperless-AI support have no stored type: they are Paperless-ngx
+  const captureText = () =>
+    `Send Page to ${currentSettings.serverType === 'paperless-ai' ? 'Paperless-AI' : 'Paperless-ngx'}`;
 
   const updateConnectBtnState = () => {
     const serverUrl = serverUrlInput.value.trim();
@@ -56,6 +59,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (hasSettings()) {
         captureSection.classList.remove('hidden');
         captureBtn.disabled = false;
+        captureBtnText.textContent = captureText();
         serverUrlDisplay.textContent = currentSettings.serverUrl;
       } else {
         captureSection.classList.add('hidden');
@@ -75,7 +79,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   const resetCaptureBtn = () => {
-    captureBtnText.textContent = DEFAULT_CAPTURE_TEXT;
+    captureBtnText.textContent = captureText();
     captureBtn.disabled = false;
   };
 
