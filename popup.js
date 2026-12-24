@@ -7,6 +7,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   const settingsPanel = document.getElementById('settingsPanel');
   const serverUrlInput = document.getElementById('serverUrl');
   const apiTokenInput = document.getElementById('apiToken');
+  const authMethodInputs = document.querySelectorAll('input[name="authMethod"]');
+  const tokenFields = document.getElementById('tokenFields');
+  const passwordFields = document.getElementById('passwordFields');
+  const usernameInput = document.getElementById('username');
+  const passwordInput = document.getElementById('password');
+  const codeField = document.getElementById('codeField');
+  const codeInput = document.getElementById('code');
   const saveSettingsBtn = document.getElementById('saveSettingsBtn');
   const toggleSettingsLink = document.getElementById('toggleSettingsLink');
   const gearIcon = document.getElementById('gearIcon');
@@ -24,17 +31,48 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   };
 
-  serverUrlInput.addEventListener('keydown', handleEnterToSave);
-  apiTokenInput.addEventListener('keydown', handleEnterToSave);
-  serverUrlInput.addEventListener('input', () => updateConnectBtnState());
-  apiTokenInput.addEventListener('input', () => updateConnectBtnState());
+  [serverUrlInput, apiTokenInput, usernameInput, passwordInput, codeInput].forEach((input) => {
+    input.addEventListener('keydown', handleEnterToSave);
+    input.addEventListener('input', () => updateConnectBtnState());
+  });
+
+  // The code belongs to one account: ask again when the server or the credentials change
+  [serverUrlInput, usernameInput, passwordInput].forEach((input) => {
+    input.addEventListener('input', () => {
+      showCodeField(false);
+      updateConnectBtnState();
+    });
+  });
+
+  authMethodInputs.forEach((input) => {
+    input.addEventListener('change', () => setAuthMethod(input.value));
+  });
 
   let currentSettings = await loadSettings();
 
   const hasSettings = () => Boolean(currentSettings.serverUrl && currentSettings.apiToken);
 
+  const usesPassword = () => document.querySelector('input[name="authMethod"]:checked').value === 'password';
+
+  const showCodeField = (visible) => {
+    codeField.classList.toggle('hidden', !visible);
+    codeInput.value = '';
+  };
+
+  const setAuthMethod = (method) => {
+    authMethodInputs.forEach((input) => { input.checked = input.value === method; });
+    tokenFields.classList.toggle('hidden', method !== 'token');
+    passwordFields.classList.toggle('hidden', method !== 'password');
+    updateConnectBtnState();
+  };
+
   const updateConnectBtnState = () => {
     const serverUrl = serverUrlInput.value.trim();
+    if (usesPassword()) {
+      const codeMissing = !codeField.classList.contains('hidden') && !codeInput.value.trim();
+      saveSettingsBtn.disabled = !serverUrl || !usernameInput.value.trim() || !passwordInput.value || codeMissing;
+      return;
+    }
     const apiToken = apiTokenInput.value.trim();
     const unchanged = serverUrl === (currentSettings.serverUrl || '') && apiToken === (currentSettings.apiToken || '');
     saveSettingsBtn.disabled = !serverUrl || !apiToken || unchanged;
@@ -49,7 +87,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       serverUrlInput.value = currentSettings.serverUrl || '';
       apiTokenInput.value = currentSettings.apiToken || '';
       instantModeCheckbox.checked = Boolean(currentSettings.instantMode);
-      updateConnectBtnState();
+      passwordInput.value = '';
+      showCodeField(false);
+      setAuthMethod('token');
       captureBtn.disabled = true;
     } else {
       settingsPanel.classList.add('hidden');
@@ -130,7 +170,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   saveSettingsBtn.addEventListener('click', async (e) => {
     e.preventDefault();
     const serverUrl = serverUrlInput.value.trim();
-    const apiToken = apiTokenInput.value.trim();
+    const request = usesPassword()
+      ? {
+          action: 'login',
+          serverUrl,
+          username: usernameInput.value.trim(),
+          password: passwordInput.value,
+          code: codeInput.value.trim()
+        }
+      : { action: 'testConnection', serverUrl, apiToken: apiTokenInput.value.trim() };
 
     try {
       new URL(serverUrl);
@@ -140,9 +188,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     saveSettingsBtn.disabled = true;
-    showStatus('Testing connection...', 'info');
+    showStatus(usesPassword() ? 'Signing in...' : 'Testing connection...', 'info');
 
-    chrome.runtime.sendMessage({ action: 'testConnection', serverUrl, apiToken }, async (response) => {
+    chrome.runtime.sendMessage(request, async (response) => {
       updateConnectBtnState();
 
       if (chrome.runtime.lastError) {
@@ -150,10 +198,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
       }
 
+      if (response && response.codeRequired) {
+        showCodeField(true);
+        updateConnectBtnState();
+        codeInput.focus();
+        showStatus('Enter the code of your authenticator app', 'info');
+        return;
+      }
+
       if (response && response.success) {
         const { serverType } = response;
+        const apiToken = response.apiToken || request.apiToken;
         await saveConnection({ serverUrl, apiToken, serverType });
         currentSettings = { ...currentSettings, serverUrl, apiToken, serverType };
+        passwordInput.value = '';
         setMode('capture');
         showStatus('Succesfully connected', 'success');
       } else {
