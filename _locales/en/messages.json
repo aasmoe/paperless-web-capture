@@ -1,0 +1,120 @@
+{
+  "languageCode": {
+    "message": "en",
+    "description": "Language of this file, for the lang attribute of the popup"
+  },
+  "extDescription": {
+    "message": "Capture web pages and PDFs to send to your Paperless-ngx or Paperless-AI server"
+  },
+  "serverUrlLabel": {
+    "message": "Paperless Server URL"
+  },
+  "authMethodLabel": {
+    "message": "Sign in with"
+  },
+  "authMethodToken": {
+    "message": "API token"
+  },
+  "authMethodPassword": {
+    "message": "Username & password"
+  },
+  "apiTokenLabel": {
+    "message": "API Token"
+  },
+  "apiTokenPlaceholder": {
+    "message": "Your API token"
+  },
+  "apiTokenHintNgx": {
+    "message": "Paperless-ngx: API token is in \"My Profile\""
+  },
+  "apiTokenHintAi": {
+    "message": "Paperless-AI: create a key in \"Settings → API keys\" with the permission \"Upload documents\""
+  },
+  "usernameLabel": {
+    "message": "Username"
+  },
+  "passwordLabel": {
+    "message": "Password"
+  },
+  "passwordHint": {
+    "message": "Your password is not stored"
+  },
+  "codeLabel": {
+    "message": "Two-factor code"
+  },
+  "instantModeLabel": {
+    "message": "Instant Mode"
+  },
+  "connectButton": {
+    "message": "Connect"
+  },
+  "settingsTitle": {
+    "message": "Settings"
+  },
+  "sendButton": {
+    "message": "Send Page to $1"
+  },
+  "sending": {
+    "message": "Sending..."
+  },
+  "sent": {
+    "message": "Successfully sent!"
+  },
+  "duplicate": {
+    "message": "Already in archive"
+  },
+  "signingIn": {
+    "message": "Signing in..."
+  },
+  "testingConnection": {
+    "message": "Testing connection..."
+  },
+  "connected": {
+    "message": "Successfully connected"
+  },
+  "enterCode": {
+    "message": "Enter the code of your authenticator app"
+  },
+  "error": {
+    "message": "Error: $1"
+  },
+  "errorUnknown": {
+    "message": "Unknown error"
+  },
+  "errorInvalidUrl": {
+    "message": "Invalid server URL format"
+  },
+  "errorNotConfigured": {
+    "message": "Please configure Paperless server settings first"
+  },
+  "errorFetchPdf": {
+    "message": "Could not fetch PDF: $1"
+  },
+  "errorUpload": {
+    "message": "Upload failed: $1"
+  },
+  "errorUnexpectedResponse": {
+    "message": "unexpected server response"
+  },
+  "errorConnection": {
+    "message": "Connection failed"
+  },
+  "errorConnectionReason": {
+    "message": "Connection failed: $1"
+  },
+  "errorLogin": {
+    "message": "Login failed: $1"
+  },
+  "errorInvalidAiKey": {
+    "message": "Invalid Paperless-AI API key"
+  },
+  "errorAiVersion": {
+    "message": "Paperless-AI $1.x or newer is required"
+  },
+  "errorAiNotSetUp": {
+    "message": "Paperless-AI is not set up yet"
+  },
+  "errorAiCompanion": {
+    "message": "This Paperless-AI uses Paperless-ngx as its archive. Please connect to your Paperless-ngx server instead."
+  }
+}

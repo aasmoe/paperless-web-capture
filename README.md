@@ -19,3 +19,7 @@ The API token is stored only in the browser where you connect and is not synced 
 Uses Chrome DevTools Protocol's `Page.printToPDF` to render pages as PDFs
 
 Detects when you're viewing a PDF (via `document.contentType`) and fetches the original file bytes directly.
+
+## Translations
+
+The extension uses the language of the browser. English and German are included. To add a language, copy `_locales/en/messages.json` to `_locales/<language>/messages.json` and translate the `message` values. `languageCode` is the code of the language, and `$1` stands for a value that is filled in.

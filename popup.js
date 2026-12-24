@@ -2,6 +2,8 @@
 let statusTimeout;
 
 document.addEventListener('DOMContentLoaded', async () => {
+  translatePage();
+
   const captureBtn = document.getElementById('captureBtn');
   const captureSection = document.getElementById('captureSection');
   const settingsPanel = document.getElementById('settingsPanel');
@@ -67,7 +69,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Connections from before Paperless-AI support have no stored type: they are Paperless-ngx
   const captureText = () =>
-    `Send Page to ${currentSettings.serverType === 'paperless-ai' ? 'Paperless-AI' : 'Paperless-ngx'}`;
+    t('sendButton', currentSettings.serverType === 'paperless-ai' ? 'Paperless-AI' : 'Paperless-ngx');
 
   const updateConnectBtnState = () => {
     const serverUrl = serverUrlInput.value.trim();
@@ -126,7 +128,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const sendPage = async () => {
     clearTimeout(captureBtnResetTimeout);
     captureBtn.disabled = true;
-    captureBtnText.textContent = 'Sending...';
+    captureBtnText.textContent = t('sending');
 
     try {
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -134,17 +136,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         { action: 'capturePage', tabId: tab.id },
         (response) => {
           if (response && response.success) {
-            captureBtnText.textContent = response.duplicate ? 'Already in archive' : 'Successfully sent!';
+            captureBtnText.textContent = t(response.duplicate ? 'duplicate' : 'sent');
             captureBtnResetTimeout = setTimeout(resetCaptureBtn, 2000);
           } else {
-            const message = response?.message || 'Unknown error';
-            showStatus(`Error: ${message}`, 'error');
+            const message = response?.message || t('errorUnknown');
+            showStatus(t('error', message), 'error');
             resetCaptureBtn();
           }
         }
       );
     } catch (error) {
-      showStatus(`Error: ${error.message}`, 'error');
+      showStatus(t('error', error.message), 'error');
       resetCaptureBtn();
     }
   };
@@ -187,18 +189,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
       new URL(serverUrl);
     } catch (_) {
-      showStatus('Invalid server URL format', 'error');
+      showStatus(t('errorInvalidUrl'), 'error');
       return;
     }
 
     saveSettingsBtn.disabled = true;
-    showStatus(usesPassword() ? 'Signing in...' : 'Testing connection...', 'info');
+    showStatus(t(usesPassword() ? 'signingIn' : 'testingConnection'), 'info');
 
     chrome.runtime.sendMessage(request, async (response) => {
       updateConnectBtnState();
 
       if (chrome.runtime.lastError) {
-        showStatus('Connection failed', 'error');
+        showStatus(t('errorConnection'), 'error');
         return;
       }
 
@@ -206,7 +208,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         showCodeField(true);
         updateConnectBtnState();
         codeInput.focus();
-        showStatus('Enter the code of your authenticator app', 'info');
+        showStatus(t('enterCode'), 'info');
         return;
       }
 
@@ -217,9 +219,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         currentSettings = { ...currentSettings, serverUrl, apiToken, serverType };
         passwordInput.value = '';
         setMode('capture');
-        showStatus('Succesfully connected', 'success');
+        showStatus(t('connected'), 'success');
       } else {
-        showStatus(response?.message || 'Connection failed', 'error');
+        showStatus(response?.message || t('errorConnection'), 'error');
       }
     });
   });

@@ -1,0 +1,120 @@
+{
+  "languageCode": {
+    "message": "de",
+    "description": "Language of this file, for the lang attribute of the popup"
+  },
+  "extDescription": {
+    "message": "Webseiten und PDFs erfassen und an deinen Paperless-ngx- oder Paperless-AI-Server senden"
+  },
+  "serverUrlLabel": {
+    "message": "URL des Paperless-Servers"
+  },
+  "authMethodLabel": {
+    "message": "Anmelden mit"
+  },
+  "authMethodToken": {
+    "message": "API-Token"
+  },
+  "authMethodPassword": {
+    "message": "Name & Passwort"
+  },
+  "apiTokenLabel": {
+    "message": "API-Token"
+  },
+  "apiTokenPlaceholder": {
+    "message": "Dein API-Token"
+  },
+  "apiTokenHintNgx": {
+    "message": "Paperless-ngx: Der API-Token steht unter „Mein Profil“"
+  },
+  "apiTokenHintAi": {
+    "message": "Paperless-AI: Schlüssel unter „Einstellungen → API-Schlüssel“ mit der Berechtigung „Dokumente hochladen“ anlegen"
+  },
+  "usernameLabel": {
+    "message": "Benutzername"
+  },
+  "passwordLabel": {
+    "message": "Passwort"
+  },
+  "passwordHint": {
+    "message": "Dein Passwort wird nicht gespeichert"
+  },
+  "codeLabel": {
+    "message": "Zwei-Faktor-Code"
+  },
+  "instantModeLabel": {
+    "message": "Sofortmodus"
+  },
+  "connectButton": {
+    "message": "Verbinden"
+  },
+  "settingsTitle": {
+    "message": "Einstellungen"
+  },
+  "sendButton": {
+    "message": "Seite an $1 senden"
+  },
+  "sending": {
+    "message": "Wird gesendet …"
+  },
+  "sent": {
+    "message": "Erfolgreich gesendet!"
+  },
+  "duplicate": {
+    "message": "Bereits im Archiv"
+  },
+  "signingIn": {
+    "message": "Anmeldung läuft …"
+  },
+  "testingConnection": {
+    "message": "Verbindung wird geprüft …"
+  },
+  "connected": {
+    "message": "Erfolgreich verbunden"
+  },
+  "enterCode": {
+    "message": "Gib den Code aus deiner Authenticator-App ein"
+  },
+  "error": {
+    "message": "Fehler: $1"
+  },
+  "errorUnknown": {
+    "message": "Unbekannter Fehler"
+  },
+  "errorInvalidUrl": {
+    "message": "Ungültige Server-URL"
+  },
+  "errorNotConfigured": {
+    "message": "Bitte zuerst den Paperless-Server einrichten"
+  },
+  "errorFetchPdf": {
+    "message": "PDF konnte nicht geladen werden: $1"
+  },
+  "errorUpload": {
+    "message": "Hochladen fehlgeschlagen: $1"
+  },
+  "errorUnexpectedResponse": {
+    "message": "unerwartete Antwort des Servers"
+  },
+  "errorConnection": {
+    "message": "Verbindung fehlgeschlagen"
+  },
+  "errorConnectionReason": {
+    "message": "Verbindung fehlgeschlagen: $1"
+  },
+  "errorLogin": {
+    "message": "Anmeldung fehlgeschlagen: $1"
+  },
+  "errorInvalidAiKey": {
+    "message": "Ungültiger API-Schlüssel für Paperless-AI"
+  },
+  "errorAiVersion": {
+    "message": "Paperless-AI $1.x oder neuer wird benötigt"
+  },
+  "errorAiNotSetUp": {
+    "message": "Paperless-AI ist noch nicht eingerichtet"
+  },
+  "errorAiCompanion": {
+    "message": "Dieses Paperless-AI nutzt Paperless-ngx als Archiv. Bitte verbinde dich direkt mit deinem Paperless-ngx-Server."
+  }
+}

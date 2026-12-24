@@ -1,4 +1,4 @@
-importScripts('settings.js');
+importScripts('i18n.js', 'settings.js');
 
 const SERVER_TYPE_NGX = 'paperless-ngx';
 const SERVER_TYPE_AI = 'paperless-ai';
@@ -35,7 +35,7 @@ async function capturePage(tabId) {
   const settings = await loadSettings();
   
   if (!settings.serverUrl || !settings.apiToken) {
-    throw new Error('Please configure Paperless server settings first');
+    throw new Error(t('errorNotConfigured'));
   }
   
   const tab = await chrome.tabs.get(tabId);
@@ -107,12 +107,12 @@ async function fetchPdfBytesFromTab(tabId, tabUrl) {
   try {
     const resp = await fetch(tabUrl);
     if (!resp.ok) {
-      throw new Error(`Failed to fetch PDF: ${resp.status}`);
+      throw new Error(resp.status);
     }
     const buf = await resp.arrayBuffer();
     return new Uint8Array(buf);
   } catch (e) {
-    throw new Error(`Could not fetch PDF: ${e.message}`);
+    throw new Error(t('errorFetchPdf', e.message));
   }
 }
 
@@ -137,7 +137,7 @@ async function uploadToPaperless(pdfData, title, settings) {
   
   if (!response.ok) {
     const errorText = await response.text();
-    throw new Error(`Upload failed: ${response.status} - ${errorText}`);
+    throw new Error(t('errorUpload', `${response.status} - ${errorText}`));
   }
   
   return await response.json();
@@ -161,13 +161,13 @@ async function uploadToPaperlessAi(pdfData, title, settings) {
 
   const body = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new Error(`Upload failed: ${response.status} - ${body?.error || response.statusText}`);
+    throw new Error(t('errorUpload', `${response.status} - ${body?.error || response.statusText}`));
   }
 
   // Refused files are also answered with HTTP 200, the outcome is in the status of the file
   const result = body?.results?.[0];
   if (result?.status !== 'stored' && result?.status !== 'duplicate') {
-    throw new Error(`Upload failed: ${result?.reason || result?.status || 'unexpected server response'}`);
+    throw new Error(t('errorUpload', result?.reason || result?.status || t('errorUnexpectedResponse')));
   }
   return result;
 }
@@ -180,7 +180,7 @@ async function testConnection(overrideSettings) {
   }
   
   if (!settings.serverUrl || !settings.apiToken) {
-    throw new Error('Please configure server URL and API token');
+    throw new Error(t('errorNotConfigured'));
   }
   
   const serverUrl = settings.serverUrl.replace(/\/$/, '');
@@ -189,7 +189,7 @@ async function testConnection(overrideSettings) {
   if (session) {
     assertUsablePaperlessAi(session);
     if (!session.authenticated) {
-      throw new Error('Invalid Paperless-AI API key');
+      throw new Error(t('errorInvalidAiKey'));
     }
     return SERVER_TYPE_AI;
   }
@@ -204,7 +204,7 @@ async function testConnection(overrideSettings) {
   });
   
   if (!response.ok) {
-    throw new Error(`Connection failed: ${response.status}`);
+    throw new Error(t('errorConnectionReason', response.status));
   }
   
   return SERVER_TYPE_NGX;
@@ -237,7 +237,7 @@ async function login({ serverUrl, username, password, code }) {
 }
 
 function loginError(status, reason) {
-  return new Error(`Login failed: ${reason || status}`);
+  return new Error(t('errorLogin', reason || status));
 }
 
 async function postJson(url, data) {
@@ -266,13 +266,13 @@ async function fetchPaperlessAiSession(serverUrl, apiToken) {
 
 function assertUsablePaperlessAi(session) {
   if (!(parseInt(session.version, 10) >= MIN_PAPERLESS_AI_MAJOR)) {
-    throw new Error(`Paperless-AI ${MIN_PAPERLESS_AI_MAJOR}.x or newer is required`);
+    throw new Error(t('errorAiVersion', MIN_PAPERLESS_AI_MAJOR));
   }
   if (!session.archive) {
-    throw new Error('Paperless-AI is not set up yet');
+    throw new Error(t('errorAiNotSetUp'));
   }
   if (session.archive.mode !== 'builtin') {
-    throw new Error('This Paperless-AI uses Paperless-ngx as its archive. Please enter the URL and API token of your Paperless-ngx server instead.');
+    throw new Error(t('errorAiCompanion'));
   }
 }
 
